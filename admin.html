@@ -207,6 +207,12 @@
 
 <div id="toast"></div>
 <script src="assets/frame-editor.js"></script>
-<script type="module" src="assets/admin.js"></script>
+<script type="module">
+  // Register Firebase Auth BEFORE Firestore is created, so Firestore requests
+  // carry the signed-in user's token (otherwise the rules see an anonymous caller).
+  import { SDK } from './assets/config.js';
+  await import(`${SDK}/firebase-auth.js`);
+  await import('./assets/admin.js?v=3');
+</script>
 </body>
 </html>

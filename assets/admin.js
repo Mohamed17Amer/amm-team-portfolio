@@ -55,6 +55,11 @@ async function isAdmin(user) {
   } catch (err) {
     console.error('[admin check]', err);
     adminWhy = `خطأ: ${err.code || err.message}`;
+    if (err.code === 'permission-denied') {
+      // Probe: a doc any signed-in session may read. Denied too => Firestore is not sending the login.
+      try { await fs.getDocFromServer(fs.doc(db, 'system', '__probe')); adminWhy += ' — Firestore شايف تسجيل الدخول، المشكلة في rule الأدمن'; }
+      catch (e2) { adminWhy += ` — Firestore مش شايف تسجيل الدخول (${e2.code || e2.message})`; }
+    }
     return false;
   }
 }
