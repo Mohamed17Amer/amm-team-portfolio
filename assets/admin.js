@@ -42,12 +42,21 @@ function setAvatar(el, b64, fallback) {
 }
 
 /* ---------- auth gate ---------- */
+let adminWhy = '';
 async function isAdmin(user) {
-  if (!user?.email) return false;
+  adminWhy = '';
+  if (!user?.email) { adminWhy = 'الحساب ملوش إيميل'; return false; }
+  const id = user.email.trim().toLowerCase();
   try {
-    const d = await fs.getDoc(fs.doc(db, 'portfolio_admins', user.email.toLowerCase()));
+    await user.getIdToken(true); // fresh token so the rules see the email
+    const d = await fs.getDocFromServer(fs.doc(db, 'portfolio_admins', id));
+    if (!d.exists()) adminWhy = `مفيش مستند portfolio_admins/${id}`;
     return d.exists();
-  } catch (_) { return false; }
+  } catch (err) {
+    console.error('[admin check]', err);
+    adminWhy = `خطأ: ${err.code || err.message}`;
+    return false;
+  }
 }
 
 $('loginForm').onsubmit = async (e) => {
@@ -71,7 +80,7 @@ $('logout').onclick = () => authMod.signOut(auth);
 authMod.onAuthStateChanged(auth, async (user) => {
   const ok = await isAdmin(user);
   if (user && !ok) {
-    $('loginMsg').textContent = `الحساب ${user.email || ''} مش أدمن للبورتفوليو.`;
+    $('loginMsg').textContent = `الحساب ${user.email || ''} مش أدمن للبورتفوليو (${adminWhy}).`;
     await authMod.signOut(auth);
   }
   $('login').hidden = ok;
