@@ -51,6 +51,9 @@
   <section id="projects" class="tab" hidden>
     <div class="bar">
       <h2>المشاريع <small id="pCount" class="mut"></small></h2>
+      <button class="btn" id="seedProjects" title="مشاريع حساب محمد ومنة على GitHub">⬆ إضافة مشاريعنا الجاهزة</button>
+      <button class="btn" id="importProjects">⬆ استيراد JSON</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
       <button class="btn p" id="addProject">+ مشروع جديد</button>
     </div>
     <p class="mut">قسم «مشاريعنا» بيظهر في البورتفوليو بس لو فيه مشروع واحد ظاهر على الأقل.</p>
@@ -129,12 +132,19 @@
   <form id="mForm" method="dialog" class="dlg">
     <h3 id="mTitle">عضو</h3>
     <div class="photoRow">
-      <div class="avatar" id="mAvatar"></div>
-      <div>
+      <div class="avatar framed" id="mAvatar" title="اسحب الصورة لتحريكها — العجلة للزووم"></div>
+      <div class="pcol">
         <input type="file" id="mFile" accept="image/*" hidden>
         <button type="button" class="btn" id="mPick">اختيار صورة</button>
         <button type="button" class="link" id="mNoPhoto">إزالة الصورة</button>
         <p class="mut small">بتتصغّر تلقائي لـ 480px وتتحفظ جوا الداتا (من غير Storage).</p>
+      
+        <div class="frame" id="mFrame" hidden>
+          <label>يمين / شمال<input type="range" data-f="x" min="0" max="100" step="1"></label>
+          <label>فوق / تحت<input type="range" data-f="y" min="0" max="100" step="1"></label>
+          <label>زووم <output data-out="z">100%</output><input type="range" data-f="z" min="1" max="3" step="0.05"></label>
+          <button type="button" class="link" data-f="reset">رجّع الافتراضي</button>
+        </div>
       </div>
     </div>
     <div class="grid2">
@@ -196,6 +206,7 @@
 </dialog>
 
 <div id="toast"></div>
+<script src="assets/frame-editor.js"></script>
 <script type="module" src="assets/admin.js"></script>
 </body>
 </html>

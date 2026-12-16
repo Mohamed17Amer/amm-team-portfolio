@@ -1,5 +1,5 @@
 import { SDK } from './config.js';
-import { app, db, fs, loadTeam, loadProjects, loadSettings, photoUrl, esc } from './data.js';
+import { app, db, fs, loadTeam, loadProjects, loadSettings, photoUrl, photoStyle, esc } from './data.js';
 
 const authMod = await import(`${SDK}/firebase-auth.js`);
 const auth = authMod.getAuth(app);
@@ -102,7 +102,7 @@ function rowHtml(item, kind) {
   const sub = kind === 'm' ? [item.role, item.team].filter(Boolean).join(' · ') : (item.tech || []).join(', ');
   return `<div class="row" draggable="true" data-id="${esc(item.id)}" data-kind="${kind}">
     <span class="handle" title="اسحب">⋮⋮</span>
-    <div class="av">${img ? `<img src="${photoUrl(img)}" alt="">` : initial(title)}</div>
+    <div class="av">${img ? `<img src="${photoUrl(img)}" alt="" style="${kind === 'm' ? photoStyle(item) : ''}">` : initial(title)}</div>
     <div class="t"><b>${esc(title)}</b><span>${esc(sub)}</span></div>
     ${item.visible === false ? '<span class="hid">مخفي</span>' : ''}
     <div class="ops">
@@ -178,6 +178,7 @@ async function saveOrder(kind, ids) {
 }
 
 /* ---------- member editor ---------- */
+const frameEd = window.AMMFrame.attach($('mAvatar'), $('mFrame'));
 let editing = null, mPhoto = undefined; // undefined = unchanged, null = removed, string = new
 function openMember(m) {
   editing = m || null; mPhoto = undefined;
@@ -188,7 +189,7 @@ function openMember(m) {
   f.links.value = (v.links || []).join('\n');
   f.tasks.value = (v.tasks || []).join('\n');
   f.visible.checked = v.visible !== false;
-  setAvatar($('mAvatar'), v.photo, initial(v.name));
+  frameEd.set(v.photo, v, initial(v.name));
   $('mTitle').textContent = m ? `تعديل: ${m.name}` : 'عضو جديد';
   $('mDelete').hidden = !m;
   $('mDlg').showModal();
@@ -196,10 +197,10 @@ function openMember(m) {
 $('addMember').onclick = () => openMember(null);
 $('mCancel').onclick = () => $('mDlg').close();
 $('mPick').onclick = () => $('mFile').click();
-$('mNoPhoto').onclick = () => { mPhoto = null; setAvatar($('mAvatar'), null, initial($('mForm').name.value)); };
+$('mNoPhoto').onclick = () => { mPhoto = null; frameEd.set(null, null, initial($('mForm').name.value)); };
 $('mFile').onchange = async (e) => {
   const file = e.target.files[0]; if (!file) return;
-  mPhoto = stripPrefix(await resizeImage(file)); setAvatar($('mAvatar'), mPhoto, ''); e.target.value = '';
+  mPhoto = stripPrefix(await resizeImage(file)); frameEd.set(mPhoto, null, ''); e.target.value = '';
 };
 $('mForm').onsubmit = async (e) => {
   e.preventDefault();
@@ -211,6 +212,7 @@ $('mForm').onsubmit = async (e) => {
     skills: csv(f.skills.value), links: lines(f.links.value), tasks: lines(f.tasks.value), visible: f.visible.checked,
   };
   if (mPhoto !== undefined) data.photo = mPhoto;
+    Object.assign(data, frameEd.get());
   try {
     if (editing) {
       await fs.updateDoc(fs.doc(db, 'developers', editing.id), data); // merge: keeps fields written by the app
@@ -272,6 +274,33 @@ $('pDelete').onclick = async () => {
   await fs.deleteDoc(fs.doc(db, 'portfolio_projects', pEditing.id));
   projects = projects.filter((p) => p.id !== pEditing.id);
   $('pDlg').close(); renderProjects(); toast('اتحذف');
+};
+
+/* ---------- bulk import of projects (skips titles that already exist) ---------- */
+async function importProjects(list) {
+  const have = new Set(projects.map((p) => (p.titleEn || p.title || '').toLowerCase()));
+  const fresh = (list || []).filter((p) => p && (p.title || p.titleEn) && !have.has((p.titleEn || p.title).toLowerCase()));
+  if (!fresh.length) return toast('كل المشاريع موجودة بالفعل');
+  if (!confirm(`هضيف ${fresh.length} مشروع. تكمل؟`)) return;
+  const batch = fs.writeBatch(db);
+  fresh.forEach((p, i) => {
+    const { id, ...data } = p;
+    const ref = fs.doc(fs.collection(db, 'portfolio_projects'));
+    const doc = { visible: true, ...data, order: projects.length + i };
+    batch.set(ref, doc); projects.push({ id: ref.id, ...doc });
+  });
+  await batch.commit();
+  renderProjects(); toast(`اتضاف ${fresh.length} مشروع ✓`);
+}
+$('seedProjects').onclick = async () => {
+  try { const r = await fetch('seed/projects.json', { cache: 'no-cache' }); await importProjects((await r.json()).projects); }
+  catch (err) { alert('مقدرتش أحمّل القائمة: ' + (err.code || err.message)); }
+};
+$('importProjects').onclick = () => $('importFile').click();
+$('importFile').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return; e.target.value = '';
+  try { const d = JSON.parse(await f.text()); await importProjects(Array.isArray(d) ? d : d.projects); }
+  catch (err) { alert('ملف غير صالح: ' + (err.code || err.message)); }
 };
 
 /* ---------- settings + share ---------- */

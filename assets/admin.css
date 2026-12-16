@@ -41,3 +41,14 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding
 .grid2.four{grid-template-columns:repeat(4,1fr)}
 canvas.poster{max-width:100%;max-height:70vh;border:1px solid var(--line);border-radius:14px;display:block;background:#000}
 @media(max-width:640px){.grid2.four{grid-template-columns:1fr 1fr}}
+
+.avatar.framed{width:170px;height:170px;overflow:hidden;position:relative;cursor:grab;touch-action:none;background:#1b3a31}
+.avatar.framed:active{cursor:grabbing}
+.avatar.framed img{width:100%;height:100%;object-fit:cover;display:block;object-position:var(--x,50%) var(--y,50%);transform:scale(var(--z,1));transform-origin:var(--x,50%) var(--y,50%);pointer-events:none;user-select:none}
+.avatar.framed span{display:grid;place-items:center;height:100%}
+.pcol{flex:1;min-width:0}
+.frame{margin-top:8px;display:grid;gap:2px}
+.frame label{margin:0;font-size:13px}
+.frame input[type=range]{padding:0;accent-color:var(--gold)}
+.row .av img{object-position:var(--x,50%) var(--y,50%);transform:scale(var(--z,1));transform-origin:var(--x,50%) var(--y,50%)}
+.frame input[type=range]{direction:ltr}

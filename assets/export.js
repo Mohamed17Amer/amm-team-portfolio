@@ -1,5 +1,5 @@
 // Admin export tools: static snapshot (team.json), single-file offline page, PNG/PDF poster.
-import { photoUrl } from './helpers.js';
+import { photoUrl, photoFrame } from './helpers.js';
 
 const BRAND = { name: 'Amer And Mannona Apps', phone: '+201011245647' };
 
@@ -126,8 +126,13 @@ export async function drawPoster(canvas, members, settings, opts) {
       ctx.save(); roundRect(ctx, px, py, ph, ph, ph * 0.08); ctx.clip();
       const img = imgs[i];
       if (img) {
+        // same framing as the site: cover + object-position (x,y) + zoom around that point
+        const f = photoFrame(m);
         const s = Math.max(ph / img.width, ph / img.height);
-        ctx.drawImage(img, px + (ph - img.width * s) / 2, py + (ph - img.height * s) / 2, img.width * s, img.height * s);
+        const w0 = img.width * s, h0 = img.height * s;
+        const ox = px + (ph - w0) * f.x / 100, oy = py + (ph - h0) * f.y / 100;
+        const fx = px + ph * f.x / 100, fy = py + ph * f.y / 100;
+        ctx.drawImage(img, fx + (ox - fx) * f.z, fy + (oy - fy) * f.z, w0 * f.z, h0 * f.z);
       } else {
         const g2 = ctx.createLinearGradient(px, py, px + ph, py + ph); g2.addColorStop(0, '#1b3a31'); g2.addColorStop(1, '#2a2416');
         ctx.fillStyle = g2; ctx.fillRect(px, py, ph, ph);

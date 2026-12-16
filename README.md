@@ -13,6 +13,12 @@ team you already uploaded (`developers` collection) shows up automatically.
 | `sw.js` | Offline shell: after one visit the portfolio opens with no internet. |
 | `firestore.rules.madunia` | Madunia's rules + portfolio rules (public read, admin-only write). |
 
+## Photo framing
+In the member editor: drag the photo, use the wheel to zoom, or the sliders. Saved as `photoX`, `photoY` (0–100 %) and `photoZoom` (1–3); applied on the site, the widget and the poster.
+
+## Projects
+Projects tab → **⬆ إضافة مشاريعنا الجاهزة** adds the projects from `seed/projects.json` (skips existing titles). **⬆ استيراد JSON** imports any list.
+
 ## Data
 - `developers/{id}`: name, nameEn, role, roleEn, bio, bioEn, team, order, visible, whatsapp, phone, email, links[] (`github:user`, `linkedin:user` or URL), tasks[], skills[], photo (base64 JPEG) — same fields the Madunia app uses, plus the *En / skills extras.
 - `portfolio_projects/{id}`: title, titleEn, desc, descEn, tech[], link, image, order, visible.
