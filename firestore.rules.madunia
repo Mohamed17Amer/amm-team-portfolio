@@ -27,7 +27,7 @@ service cloud.firestore {
     // working too, change the write line to:  if portfolioAdmin() || signedIn();
     match /developers/{id} {
       allow read: if true;
-      allow write: if portfolioAdmin();
+      allow write: if portfolioAdmin() || signedIn(); // portal + Madunia in-app editor
     }
     match /portfolio_projects/{id} {
       allow read: if true;
