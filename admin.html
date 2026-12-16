@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Portfolio Admin — Amer And Mannona Apps</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="index.html" target="_blank"><span class="mark">A</span><span>لوحة الأدمن</span></a>
+  <nav id="tabs" hidden>
+    <a href="#" data-tab="members" class="on">الأعضاء</a>
+    <a href="#" data-tab="projects">المشاريع</a>
+    <a href="#" data-tab="settings">الإعدادات</a>
+    <a href="#" data-tab="export">تصدير / صورة</a>
+    <a href="#" data-tab="share">مشاركة / تضمين</a>
+  </nav>
+  <button class="pill" id="logout" hidden>خروج</button>
+</div></header>
+
+<main class="wrap">
+  <!-- Login -->
+  <section id="login" class="box narrow">
+    <h2>دخول الأدمن</h2>
+    <p class="mut">الحساب لازم يكون متضاف في Firebase Authentication، وإيميله موجود في <code>portfolio_admins</code>.</p>
+    <form id="loginForm">
+      <label>الإيميل<input type="email" name="email" required autocomplete="username"></label>
+      <label>الباسورد<input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn p" type="submit">دخول</button>
+      <button class="link" type="button" id="reset">نسيت الباسورد؟</button>
+    </form>
+    <p id="loginMsg" class="msg"></p>
+  </section>
+
+  <!-- Members -->
+  <section id="members" class="tab" hidden>
+    <div class="bar">
+      <h2>الأعضاء <small id="mCount" class="mut"></small></h2>
+      <input id="mSearch" placeholder="بحث بالاسم / الدور / الفريق">
+      <button class="btn p" id="addMember">+ عضو جديد</button>
+    </div>
+    <p class="mut">اسحب الكارت لإعادة الترتيب — الترتيب بيتحفظ تلقائي.</p>
+    <div id="mList" class="alist"></div>
+  </section>
+
+  <!-- Projects -->
+  <section id="projects" class="tab" hidden>
+    <div class="bar">
+      <h2>المشاريع <small id="pCount" class="mut"></small></h2>
+      <button class="btn p" id="addProject">+ مشروع جديد</button>
+    </div>
+    <p class="mut">قسم «مشاريعنا» بيظهر في البورتفوليو بس لو فيه مشروع واحد ظاهر على الأقل.</p>
+    <div id="pList" class="alist"></div>
+  </section>
+
+  <!-- Settings -->
+  <section id="settings" class="tab box" hidden>
+    <h2>إعدادات البورتفوليو</h2>
+    <form id="sForm" class="grid2">
+      <label>اسم البراند<input name="brandName" placeholder="Amer And Mannona Apps"></label>
+      <label>رقم التواصل (واتساب)<input name="phone" placeholder="+201011245647"></label>
+      <label>الإيميل<input name="email" type="email"></label>
+      <span></span>
+      <label>العنوان الرئيسي (عربي)<input name="headline" placeholder="بنحوّل الفكرة لتطبيق حقيقي"></label>
+      <label>Headline (English)<input name="headlineEn" placeholder="We turn ideas into real apps"></label>
+      <label>الوصف (عربي)<textarea name="tagline" rows="2"></textarea></label>
+      <label>Tagline (English)<textarea name="taglineEn" rows="2"></textarea></label>
+      <div class="full"><button class="btn p">حفظ الإعدادات</button></div>
+    </form>
+  </section>
+
+  <!-- Export -->
+  <section id="export" class="tab" hidden>
+    <div class="box">
+      <h2>نسخة ثابتة (من غير Firebase)</h2>
+      <p class="mut">بتتعمل من الداتا الحالية (الظاهرة بس). مفيدة كاحتياطي، أو تحطها في أي مشروع جديد، أو تبعتها لعميل.</p>
+      <div class="cta" style="justify-content:flex-start">
+        <button class="btn p" id="exJson">⬇ team.json</button>
+        <button class="btn" id="exHtml">⬇ صفحة واحدة Offline (HTML)</button>
+      </div>
+      <ul class="mut small">
+        <li><b>team.json:</b> حطه جنب <code>index.html</code> في الريبو واعمل deploy — الموقع والويدجت بيعرضوه فورًا قبل Firebase، ولو Firebase وقع يفضلوا شغالين.</li>
+        <li><b>HTML Offline:</b> ملف واحد فيه التصميم والداتا والصور — يفتح بدبل كليك من غير نت خالص.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2>صورة / PDF للإعلانات</h2>
+      <div class="grid2 four">
+        <label>المقاس<select id="pfFormat">
+          <option value="1080x1080">بوست مربع 1080×1080</option>
+          <option value="1080x1350">بوست طولي 1080×1350</option>
+          <option value="1080x1920">ستوري 1080×1920</option>
+          <option value="1920x1080">لينكدإن / بانر 1920×1080</option>
+          <option value="1240x1754">A4 (PDF)</option>
+        </select></label>
+        <label>اللغة<select id="pfLang"><option value="ar">عربي</option><option value="en">English</option></select></label>
+        <label>الثيم<select id="pfTheme"><option value="dark">غامق</option><option value="light">فاتح</option></select></label>
+        <label>الفريق<select id="pfTeam"><option value="">الكل</option></select></label>
+        <label class="full">العنوان (اختياري)<input id="pfTitle" placeholder="فريق التطوير"></label>
+      </div>
+      <div class="cta" style="justify-content:flex-start;margin-bottom:14px">
+        <button class="btn" id="pfDraw">معاينة</button>
+        <button class="btn p" id="pfPng">⬇ PNG</button>
+        <button class="btn p" id="pfPdf">⬇ PDF</button>
+      </div>
+      <canvas id="pfCanvas" class="poster"></canvas>
+    </div>
+  </section>
+
+  <!-- Share -->
+  <section id="share" class="tab box" hidden>
+    <h2>استخدم البورتفوليو في أي إعلان أو مشروع</h2>
+    <h4>1) لينك مباشر</h4>
+    <pre id="s1"></pre>
+    <h4>2) تضمين كـ iframe (من غير الهيدر والفوتر)</h4>
+    <pre id="s2"></pre>
+    <h4>3) ويدجت جاهز (كروت الفريق جوا أي صفحة)</h4>
+    <pre id="s3"></pre>
+    <p class="mut">أي تعديل هنا بيظهر فورًا في كل الأماكن دي — مفيش حاجة تتنسخ يدوي.</p>
+  </section>
+</main>
+
+<!-- Member editor -->
+<dialog id="mDlg">
+  <form id="mForm" method="dialog" class="dlg">
+    <h3 id="mTitle">عضو</h3>
+    <div class="photoRow">
+      <div class="avatar" id="mAvatar"></div>
+      <div>
+        <input type="file" id="mFile" accept="image/*" hidden>
+        <button type="button" class="btn" id="mPick">اختيار صورة</button>
+        <button type="button" class="link" id="mNoPhoto">إزالة الصورة</button>
+        <p class="mut small">بتتصغّر تلقائي لـ 480px وتتحفظ جوا الداتا (من غير Storage).</p>
+      </div>
+    </div>
+    <div class="grid2">
+      <label>الاسم *<input name="name" required></label>
+      <label>Name (English)<input name="nameEn"></label>
+      <label>الدور<input name="role" placeholder="Flutter Developer"></label>
+      <label>Role (English)<input name="roleEn"></label>
+      <label>الفريق<input name="team" list="teamList" placeholder="Frontend / Backend / Design"></label>
+      <label>الترتيب<input name="order" type="number"></label>
+      <label class="full">نبذة<textarea name="bio" rows="2"></textarea></label>
+      <label class="full">Bio (English)<textarea name="bioEn" rows="2"></textarea></label>
+      <label>واتساب (برقم الدولة)<input name="whatsapp" placeholder="+2010..."></label>
+      <label>تليفون<input name="phone"></label>
+      <label>إيميل<input name="email" type="email"></label>
+      <label>المهارات (افصل بفاصلة)<input name="skills" placeholder="Flutter, Firebase, .NET"></label>
+      <label class="full">اللينكات — سطر لكل لينك (<code>github:user</code> أو <code>linkedin:user</code> أو URL)<textarea name="links" rows="3" dir="ltr"></textarea></label>
+      <label class="full">المسؤوليات — سطر لكل مهمة<textarea name="tasks" rows="3"></textarea></label>
+      <label class="chk"><input type="checkbox" name="visible"> ظاهر في البورتفوليو</label>
+    </div>
+    <datalist id="teamList"></datalist>
+    <div class="acts">
+      <button type="button" class="btn danger" id="mDelete">حذف</button>
+      <span class="sp"></span>
+      <button type="button" class="btn" value="cancel" id="mCancel">إلغاء</button>
+      <button class="btn p" id="mSave">حفظ</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Project editor -->
+<dialog id="pDlg">
+  <form id="pForm" method="dialog" class="dlg">
+    <h3>مشروع</h3>
+    <div class="photoRow">
+      <div class="avatar wide" id="pAvatar"></div>
+      <div>
+        <input type="file" id="pFile" accept="image/*" hidden>
+        <button type="button" class="btn" id="pPick">صورة الغلاف</button>
+        <button type="button" class="link" id="pNoPhoto">إزالة</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <label>اسم المشروع *<input name="title" required></label>
+      <label>Title (English)<input name="titleEn"></label>
+      <label class="full">الوصف<textarea name="desc" rows="2"></textarea></label>
+      <label class="full">Description (English)<textarea name="descEn" rows="2"></textarea></label>
+      <label>التقنيات (بفاصلة)<input name="tech" placeholder="Flutter, Firebase"></label>
+      <label>لينك<input name="link" type="url" dir="ltr"></label>
+      <label>الترتيب<input name="order" type="number"></label>
+      <label class="chk"><input type="checkbox" name="visible"> ظاهر</label>
+    </div>
+    <div class="acts">
+      <button type="button" class="btn danger" id="pDelete">حذف</button>
+      <span class="sp"></span>
+      <button type="button" class="btn" id="pCancel">إلغاء</button>
+      <button class="btn p">حفظ</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast"></div>
+<script type="module" src="assets/admin.js"></script>
+</body>
+</html>

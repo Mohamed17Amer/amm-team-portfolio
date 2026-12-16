@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amer And Mannona Apps — فريق التطوير</title>
+<meta name="description" content="Amer And Mannona Apps — the team behind Madunia and more. فريق تطوير تطبيقات الموبايل والويب.">
+<meta property="og:title" content="Amer And Mannona Apps">
+<meta property="og:description" content="Mobile & web apps team — فريق تطوير تطبيقات">
+<meta name="theme-color" content="#0b1412">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="glow"></div><div class="glow b"></div>
+<header><div class="wrap">
+  <a class="brand" href="#"><span class="mark">A</span><span id="brandName">Amer And Mannona Apps</span></a>
+  <nav>
+    <a href="#team" data-t="navTeam">الفريق</a>
+    <a href="#projects" data-t="navProjects">مشاريعنا</a>
+    <a href="#contact" data-t="navContact">تواصل</a>
+  </nav>
+  <button class="pill" id="lang">EN</button>
+</div></header>
+
+<main>
+  <div class="hero wrap reveal">
+    <div class="eyebrow">✦ <span data-t="eyebrow">فريق تطوير تطبيقات موبايل وويب</span></div>
+    <h1 id="headline"><span data-t="h1a">بنحوّل الفكرة</span><br><span class="g" data-t="h1b">لتطبيق حقيقي</span></h1>
+    <p id="tagline" data-t="tagline">من التصميم للكود للنشر — Flutter و Firebase و .NET و الويب.</p>
+    <div class="cta">
+      <a class="btn p" id="waBtn" href="#" target="_blank"><span data-t="talk">كلّمنا على واتساب</span></a>
+      <a class="btn" href="#team" data-t="meet">قابل الفريق</a>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <section id="team"><div class="wrap">
+    <div class="head reveal"><h2 data-t="teamTitle">الفريق</h2><p data-t="teamSub">الناس اللي بيبنوا التطبيقات</p></div>
+    <div class="chips" id="teams"></div>
+    <div class="team" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  </div></section>
+
+  <section id="projects" hidden><div class="wrap">
+    <div class="head reveal"><h2 data-t="projTitle">مشاريعنا</h2><p data-t="projSub">شغل اتعمل واتسلّم</p></div>
+    <div class="projects" id="projGrid"></div>
+  </div></section>
+
+  <section id="contact"><div class="wrap"><div class="contact reveal">
+    <h2 data-t="contactTitle">عندك فكرة تطبيق؟</h2>
+    <p style="color:var(--mut)" data-t="contactSub">ابعتلنا وهنرد عليك بخطة وتكلفة ومدة.</p>
+    <div class="cta" style="margin-top:18px">
+      <a class="btn p" id="waBtn2" href="#" target="_blank">WhatsApp</a>
+      <a class="btn" id="mailBtn" href="#" hidden>Email</a>
+    </div>
+  </div></div></section>
+</main>
+
+<footer><span id="foot">© Amer And Mannona Apps</span></footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+
+<script type="module" src="assets/site.js"></script>
+</body>
+</html>

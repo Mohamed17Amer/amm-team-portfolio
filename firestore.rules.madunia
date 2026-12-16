@@ -1,0 +1,71 @@
+rules_version = '2';
+
+// Madunia - stage 1 rules + team portfolio (public read, admin-only write).
+// Publish ONLY after:
+//   1) Authentication > Sign-in method: enable "Anonymous" and "Email/Password".
+//   2) Everyone uses the new Madunia v2 AND the updated madunia_admin
+//      (old builds have no Firebase session and would get "permission denied").
+// How: Firebase Console > Firestore Database > Rules > paste this file > Publish.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Portfolio admins: Firebase Auth email/password accounts whose email has
+    // a doc in portfolio_admins/{email} (create it from the Firebase Console).
+    function portfolioAdmin() {
+      return signedIn() && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/portfolio_admins/$(request.auth.token.email.lower()));
+    }
+
+    // ---- Team portfolio (amm-team site + Madunia "dev team" page) ----
+    // Anyone can read (the portfolio is public); only portfolio admins write.
+    // NOTE: the in-app dev-team editor in Madunia can no longer save. To keep it
+    // working too, change the write line to:  if portfolioAdmin() || signedIn();
+    match /developers/{id} {
+      allow read: if true;
+      allow write: if portfolioAdmin();
+    }
+    match /portfolio_projects/{id} {
+      allow read: if true;
+      allow write: if portfolioAdmin();
+    }
+    match /portfolio/{doc} {
+      allow read: if true;
+      allow write: if portfolioAdmin();
+    }
+    match /portfolio_admins/{email} {
+      allow read: if signedIn() && request.auth.token.email != null
+        && request.auth.token.email.lower() == email;
+      allow write: if false; // Console only
+    }
+
+    // users/{id}: `authUid` links a user to its PIN account. Nobody may point
+    // another person's profile at their own auth account; clearing it (PIN
+    // reset) is allowed.
+    match /users/{userId} {
+      allow read, create, delete: if signedIn();
+      allow update: if signedIn() && (
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['authUid'])
+        || request.resource.data.authUid == null
+        || request.resource.data.authUid == request.auth.uid
+      );
+
+      match /{sub=**} {
+        allow read, write: if signedIn();
+      }
+    }
+
+    // Everything else (apartments, buildings, monthlyDebits, notifications,
+    // attachments, system, platform): any app session.
+    // `users` and the portfolio collections are excluded on purpose: rules are
+    // OR-ed, and a catch-all would cancel the stricter checks above.
+    match /{collection}/{rest=**} {
+      allow read, write: if signedIn()
+        && !(collection in ['users', 'developers', 'portfolio_projects', 'portfolio', 'portfolio_admins']);
+    }
+  }
+}
