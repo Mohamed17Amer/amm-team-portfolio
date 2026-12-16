@@ -59,6 +59,14 @@ async function isAdmin(user) {
       // Probe: a doc any signed-in session may read. Denied too => Firestore is not sending the login.
       try { await fs.getDocFromServer(fs.doc(db, 'system', '__probe')); adminWhy += ' — Firestore شايف تسجيل الدخول، المشكلة في rule الأدمن'; }
       catch (e2) { adminWhy += ` — Firestore مش شايف تسجيل الدخول (${e2.code || e2.message})`; }
+      // Same read over REST with the ID token: tells SDK wiring apart from rules.
+      try {
+        const tok = await user.getIdToken();
+        const url = `https://firestore.googleapis.com/v1/projects/${app.options.projectId}/databases/(default)/documents/portfolio_admins/${encodeURIComponent(id)}`;
+        const r = await fetch(url, { headers: { Authorization: `Bearer ${tok}` } });
+        adminWhy += ` — REST: ${r.status}`;
+        if (r.ok) adminWhy += ' (الـ rules قابلة التوكن — المشكلة في الـ SDK)';
+      } catch (e3) { adminWhy += ` — REST: ${e3.message}`; }
     }
     return false;
   }

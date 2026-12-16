@@ -1,15 +1,18 @@
 import { firebaseConfig, SDK } from './config.js';
 export * from './helpers.js';
 
-const { initializeApp } = await import(`${SDK}/firebase-app.js`);
+const { initializeApp, getApps } = await import(`${SDK}/firebase-app.js`);
 const fs = await import(`${SDK}/firebase-firestore.js`);
 
-export const app = initializeApp(firebaseConfig);
+// Reuse the app if the admin boot already created it (with Auth ready).
+export const app = getApps()[0] || initializeApp(firebaseConfig);
 
 // Persistent local cache (IndexedDB): repeat visits show the team instantly,
 // even on a weak or missing connection, then refresh from the server.
 let db;
-try {
+if (globalThis.AMM_MEMORY_CACHE) {
+  db = fs.initializeFirestore(app, { localCache: fs.memoryLocalCache() }); // admin: always live, no IndexedDB
+} else try {
   db = fs.initializeFirestore(app, {
     localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }),
   });

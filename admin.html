@@ -208,11 +208,17 @@
 <div id="toast"></div>
 <script src="assets/frame-editor.js"></script>
 <script type="module">
-  // Register Firebase Auth BEFORE Firestore is created, so Firestore requests
-  // carry the signed-in user's token (otherwise the rules see an anonymous caller).
-  import { SDK } from './assets/config.js';
-  await import(`${SDK}/firebase-auth.js`);
-  await import('./assets/admin.js?v=3');
+  // Boot order matters: create the app, start Auth and wait until the saved
+  // login is restored, THEN create Firestore (inside admin.js) so every request
+  // carries the admin's token. Admin uses a memory cache (always live data).
+  import { SDK, firebaseConfig } from './assets/config.js';
+  const { initializeApp, getApps } = await import(`${SDK}/firebase-app.js`);
+  const authMod = await import(`${SDK}/firebase-auth.js`);
+  const app = getApps()[0] || initializeApp(firebaseConfig);
+  const auth = authMod.getAuth(app);
+  await auth.authStateReady();
+  globalThis.AMM_MEMORY_CACHE = true;
+  await import('./assets/admin.js?v=4');
 </script>
 </body>
 </html>
